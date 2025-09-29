@@ -22,13 +22,21 @@
         box-sizing: border-box;
       }
 
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* prevent page scroll */
+      }
+
       body {
         background: linear-gradient(135deg, #1a001a, #330033, #660066);
         min-height: 100vh;
         display: flex;
         justify-content: center;
         align-items: center;
-        overflow: hidden;
         font-family: "Dancing Script", cursive;
         color: #fff;
       }
@@ -36,18 +44,27 @@
         position: relative;
         text-align: center;
         z-index: 10;
+        max-width: 100vw; /* avoid horizontal overflow */
+        padding: 20px; /* safe padding for small screens */
+        height: 100vh; /* contain everything in viewport */
+        overflow: hidden; /* prevent children from increasing page size */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
       }
 
       .heart-container {
         position: relative;
-        width: 300px;
-        height: 300px;
-        margin: 0 auto 30px;
+        width: 260px;
+        height: 260px;
+        margin: 0 0 20px;
         cursor: pointer;
+        flex: 0 0 auto;
       }
 
       .music-control {
-        position: fixed;
+        position: absolute;
         bottom: 20px;
         right: 20px;
         background: rgba(255, 255, 255, 0.2);
@@ -74,7 +91,7 @@
       }
 
       .music-toggle {
-        position: fixed;
+        position: absolute;
         bottom: 20px;
         right: 90px;
         width: 50px;
@@ -97,7 +114,7 @@
       }
 
       .music-volume {
-        position: fixed;
+        position: absolute;
         bottom: 35px;
         right: 160px;
         width: 150px;
@@ -141,7 +158,7 @@
       }
       /* --- Mở thiệp styles --- */
       .open-card-btn {
-        position: fixed;
+        position: absolute; /* place relative to container to avoid page scroll */
         left: 50%;
         /* moved lower per request */
         top: calc(50% + 140px);
@@ -201,11 +218,11 @@
       }
 
       .light-sweep {
-        position: fixed;
-        left: -30%;
+        position: absolute;
+        left: -10%;
         top: 0;
-        width: 30%;
-        height: 100vh;
+        width: 40%;
+        height: 120%;
         background: linear-gradient(
           90deg,
           rgba(255, 255, 255, 0) 0%,
@@ -235,19 +252,20 @@
           opacity: 0;
         }
       }
-
       .envelope-wrapper {
-        position: fixed;
+        position: absolute; /* inside container to avoid viewport scroll */
         left: 50%;
-        top: 50%;
+        top: 40%;
         transform: translate(-50%, -50%) scale(0.9);
-        z-index: 180;
+        z-index: 900;
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.5s ease, transform 0.6s ease;
+        max-width: 92vw;
+        box-sizing: border-box;
       }
 
       .envelope-wrapper.show {
@@ -257,13 +275,25 @@
       }
 
       .envelope {
-        width: 340px;
-        height: 220px;
-        background: linear-gradient(180deg, #ffeef6, #ffdbe9);
-        border-radius: 6px;
+        width: 320px;
+        height: 200px;
+        background: linear-gradient(180deg, #fff8e1, #ffecb3);
+        border-radius: 8px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
         position: relative;
         overflow: visible;
+        perspective: 1200px;
+      }
+
+      /* subtle rim shimmer like stardust */
+      .envelope::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 6px;
+        pointer-events: none;
+        box-shadow: 0 0 30px rgba(255, 240, 245, 0.2) inset;
+        opacity: 0.9;
       }
 
       .envelope-flap {
@@ -272,17 +302,26 @@
         right: 0;
         top: -70px;
         height: 140px;
-        background: linear-gradient(180deg, #ff84b3, #ff4a84);
+        background: linear-gradient(180deg, #ffb74d, #ff9800);
         clip-path: polygon(50% 0%, 100% 50%, 0% 50%);
-        transform-origin: top center;
-        transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
-        box-shadow: 0 6px 20px rgba(255, 74, 132, 0.25);
+        /* hinge at bottom so flap lies closed by default */
+        transform-origin: 50% 100%;
+        /* default: closed (lying down over envelope) */
+        transform: rotateX(-170deg) translateY(-16px);
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1),
+          box-shadow 0.6s ease;
+        box-shadow: 0 6px 20px rgba(255, 152, 0, 0.25);
+        pointer-events: none;
       }
-
       .envelope.open .envelope-flap {
-        transform: rotateX(180deg) translateY(-40px);
+        /* when opened, rotate upward to reveal card */
+        transform: rotateX(0deg) translateY(0);
+        box-shadow: 0 2px 8px rgba(255, 152, 0, 0.12);
+        transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1),
+          box-shadow 0.6s ease;
       }
-
       .envelope-body {
         position: absolute;
         left: 0;
@@ -296,42 +335,74 @@
 
       .envelope-open {
         position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
         width: 62px;
         height: 62px;
         border-radius: 50%;
         border: none;
         background: #fff;
-        color: #ff2a6d;
+        color: #ff6f00;
         font-weight: 700;
         cursor: pointer;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
         transition: transform 0.18s ease, box-shadow 0.18s ease;
+        z-index: 910;
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: heartbeat 1.5s infinite;
       }
 
+      /* gentle pulsing heart-like glow on the open button */
+      .envelope-open .pulse-icon {
+        display: inline-block;
+        width: 100%;
+        height: 100%;
+        line-height: 62px;
+        text-align: center;
+      }
+
+      @keyframes openPulse {
+        0% {
+          box-shadow: 0 6px 18px rgba(255, 111, 0, 0.12);
+          transform: scale(1);
+        }
+        50% {
+          box-shadow: 0 14px 40px rgba(255, 111, 0, 0.22);
+          transform: scale(1.06);
+        }
+        100% {
+          box-shadow: 0 6px 18px rgba(255, 111, 0, 0.12);
+          transform: scale(1);
+        }
+      }
       .envelope-open:hover {
-        transform: scale(1.06);
+        transform: translate(-50%, -50%) scale(1.06);
       }
-
       .card {
         position: absolute;
-        width: 300px;
-        height: 180px;
+        width: 280px;
+        height: 160px;
         left: 20px;
         top: 20px;
         background: white;
         border-radius: 6px;
-        transform: translateY(40px) scale(0.98);
+        transform: translateY(80px) scale(0.96);
         opacity: 0;
-        transition: transform 0.6s ease, opacity 0.6s ease;
+        transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1),
+          opacity 0.7s ease;
         padding: 18px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
       }
-
       .envelope.open .card {
-        transform: translateY(-60px) scale(1);
+        transform: translateY(-40px) scale(1);
         opacity: 1;
+        transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1),
+          opacity 0.7s ease;
       }
-
       .card-content {
         color: #4a2a3a;
         font-family: "Great Vibes", cursive;
@@ -380,7 +451,7 @@
         position: fixed;
         width: 18px;
         height: 18px;
-        background: radial-gradient(circle at 30% 30%, #ff9fb9 0%, #ff2a6d 60%);
+        background: radial-gradient(circle at 30% 30%, #ffccbc 0%, #ff5722 60%);
         border-radius: 50% 40% 50% 40% / 60% 40% 60% 40%;
         transform: rotate(15deg);
         pointer-events: none;
@@ -407,7 +478,7 @@
         position: fixed;
         width: 28px;
         height: 28px;
-        color: #ff2a6d;
+        color: #ff4081;
         font-size: 24px;
         pointer-events: none;
         z-index: 300;
@@ -429,8 +500,8 @@
       }
 
       .card-glow {
-        box-shadow: 0 15px 60px rgba(255, 90, 135, 0.2),
-          0 0 40px rgba(255, 200, 220, 0.12) inset;
+        box-shadow: 0 15px 60px rgba(255, 143, 0, 0.2),
+          0 0 40px rgba(255, 224, 178, 0.12) inset;
         transition: box-shadow 0.6s ease;
       }
       .heart {
@@ -632,7 +703,9 @@
       <div class="envelope" id="envelope">
         <div class="envelope-flap"></div>
         <div class="envelope-body">
-          <button class="envelope-open" id="envelopeOpen">Mở</button>
+          <button class="envelope-open hovered-element" id="envelopeOpen">
+            Mở
+          </button>
           <div class="card" id="card">
             <div class="card-content" id="cardContent"></div>
           </div>
@@ -921,11 +994,15 @@
         a.play().catch(() => {});
       }
 
-      function typeWriter(lines, el, idx = 0) {
+      // typeWriter: types lines one by one and calls callback when finished
+      function typeWriter(lines, el, cb) {
         el.innerHTML = "";
         let li = 0;
         function nextLine() {
-          if (li >= lines.length) return;
+          if (li >= lines.length) {
+            if (typeof cb === "function") cb();
+            return;
+          }
           const text = lines[li];
           let i = 0;
           const span = document.createElement("div");
@@ -936,13 +1013,12 @@
             if (i >= text.length) {
               clearInterval(t);
               li++;
-              setTimeout(nextLine, 500);
+              setTimeout(nextLine, 800);
             }
-          }, 45);
+          }, 60);
         }
         nextLine();
       }
-
       // Position the open button directly below the `.sub-message` element
       function positionOpenButton() {
         if (!subMessage || !openCardBtn) return;
@@ -980,7 +1056,11 @@
           envelopeWrap.classList.add("show");
           // hide the original "Mở thiệp" button so it doesn't block the envelope
           if (openCardBtn) {
-            openCardBtn.style.display = "none";
+            openCardBtn.style.opacity = "0";
+            openCardBtn.style.pointerEvents = "none";
+            setTimeout(() => {
+              openCardBtn.style.display = "none";
+            }, 300);
           }
           // slight pop
           envelope.style.transform = "translateY(-10px) scale(1)";
@@ -988,60 +1068,87 @@
           positionOpenButton();
         }, 700);
       });
-
       envelopeOpen.addEventListener("click", () => {
         envelope.classList.add("open");
         // sound and reveal card
         playSound(
           "https://cdn.pixabay.com/audio/2021/08/04/audio_2d7b7a9a2d.mp3"
         );
+        // hide the open button with smooth transition
+        envelopeOpen.style.transition =
+          "opacity 0.3s ease, transform 0.3s ease";
+        envelopeOpen.style.opacity = "0";
+        envelopeOpen.style.transform = "translate(-50%, -50%) scale(0.8)";
+        envelopeOpen.style.pointerEvents = "none";
         setTimeout(() => {
-          typeWriter(typewriterText, cardContent);
+          envelopeOpen.style.display = "none";
+        }, 300);
+
+        // animate card entrance
+        setTimeout(() => {
+          card.style.transition =
+            "transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.7s ease";
+          card.style.transform = "translateY(-40px) scale(1)";
+          card.style.opacity = "1";
+
+          // start typing and when done fade envelope out and leave the card
+          typeWriter(typewriterText, cardContent, () => {
+            // paper glow
+            card.classList.add("card-glow");
+            // fade envelope after a short pause
+            setTimeout(() => {
+              envelopeWrap.style.transition =
+                "opacity 1s ease, transform 0.8s ease";
+              envelopeWrap.style.opacity = "0";
+              envelopeWrap.style.pointerEvents = "none";
+              // keep card visible centered
+              card.style.transform = "translateY(-10px) scale(1)";
+            }, 1200);
+          });
           // add sparkles around the envelope
-          for (let i = 0; i < 10; i++) {
+          for (let i = 0; i < 15; i++) {
             const s = document.createElement("div");
             s.className = "envelope-sparkle";
             s.style.left = 40 + Math.random() * 260 + "px";
             s.style.top = Math.random() * 40 + "px";
             envelope.appendChild(s);
-            setTimeout(() => s.classList.add("show"), i * 80);
-            setTimeout(() => s.remove(), 1400 + i * 50);
+            setTimeout(() => s.classList.add("show"), i * 60);
+            setTimeout(() => s.remove(), 1600 + i * 50);
           }
 
           // falling petals
-          for (let i = 0; i < 6; i++) {
+          for (let i = 0; i < 8; i++) {
             const p = document.createElement("div");
             p.className = "petal";
             p.style.left = Math.random() * 90 + "%";
             p.style.top = "-10vh";
             p.style.opacity = 0;
-            const dur = 2500 + Math.random() * 2000;
+            const dur = 3000 + Math.random() * 2000;
             p.style.animation = `petalFall ${dur}ms linear forwards`;
             document.body.appendChild(p);
             setTimeout(() => p.remove(), dur + 400);
           }
-
           // add gentle glow to card
           card.classList.add("card-glow");
-          setTimeout(() => card.classList.remove("card-glow"), 2500);
-
+          setTimeout(() => {
+            card.classList.remove("card-glow");
+          }, 3000);
           // final rising hearts after typing finishes
           setTimeout(() => {
-            for (let i = 0; i < 8; i++) {
+            for (let i = 0; i < 10; i++) {
               const h = document.createElement("div");
               h.className = "rising-heart";
               h.innerHTML = "❤";
-              h.style.left = 40 + Math.random() * 40 + "%";
+              h.style.left = 30 + Math.random() * 40 + "%";
               h.style.bottom = "10%";
-              const dur = 3000 + Math.random() * 1500;
+              const dur = 3500 + Math.random() * 1500;
               h.style.animation = `riseUp ${dur}ms ease-out forwards`;
               document.body.appendChild(h);
               setTimeout(() => h.remove(), dur + 200);
             }
-          }, 2200);
-        }, 600);
+          }, 2500);
+        }, 800);
       });
-
       // Reposition button on resize and after animations/loads
       window.addEventListener("resize", positionOpenButton);
       // also reposition after a short delay to allow fonts/images to settle
@@ -1065,7 +1172,6 @@
         musicVolume.value = backgroundMusic.volume;
 
         ensurePlayback();
-
         // Add final message after delay
         setTimeout(() => {
           const finalMessage = document.createElement("div");
@@ -1077,7 +1183,8 @@
           finalMessage.style.fontFamily = "'Great Vibes', cursive";
           finalMessage.style.opacity = "0";
           finalMessage.style.animation = "fadeIn 2s forwards";
-          finalMessage.innerHTML = "Love You Forever 💕";
+          finalMessage.style.zIndex = "1000";
+          finalMessage.innerHTML = "Yêu Em Mãi Mãi 💕";
           document.body.appendChild(finalMessage);
         }, 5000);
       });
